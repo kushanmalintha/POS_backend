@@ -2,11 +2,11 @@ package com.example.pos.sale;
 
 import com.example.pos.product.Product;
 import com.example.pos.product.ProductRepository;
-import com.example.pos.sale.dto.SaleItemResponseDTO;
-import com.example.pos.sale.dto.SaleResponseDTO;
+import com.example.pos.sale.dto.*;
 import com.example.pos.user.User;
 import com.example.pos.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +27,18 @@ public class SaleService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
 
-    // Create sale
+    // Shop info from application.yml
+    @Value("${shop.name}")
+    private String shopName;
+
+    @Value("${shop.address}")
+    private String shopAddress;
+
+    @Value("${shop.phone}")
+    private String shopPhone;
+
+    // ---------------- CREATE SALE ----------------
+
     public SaleResponseDTO createSale(CreateSaleRequest request, String cashierUsername) {
 
         User cashier = userRepository.findByUsername(cashierUsername)
@@ -40,14 +52,19 @@ public class SaleService {
 
             Product product = productRepository.findById(itemReq.getProductId())
                     .orElseThrow(() ->
-                            new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                                    "Product not found with ID: " + itemReq.getProductId()));
+                            new ResponseStatusException(
+                                    HttpStatus.BAD_REQUEST,
+                                    "Product not found with ID: " + itemReq.getProductId()
+                            ));
 
             if (product.getStock() < itemReq.getQuantity()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Insufficient stock for " + product.getName());
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Insufficient stock for " + product.getName()
+                );
             }
 
+            // Deduct stock
             product.setStock(product.getStock() - itemReq.getQuantity());
             productRepository.save(product);
 
@@ -66,6 +83,7 @@ public class SaleService {
         }
 
         Sale sale = Sale.builder()
+                .invoiceNumber(generateInvoiceNumber())
                 .cashier(cashier)
                 .timestamp(LocalDateTime.now())
                 .totalAmount(total)
@@ -75,8 +93,11 @@ public class SaleService {
         saleItems.forEach(item -> item.setSale(sale));
 
         Sale savedSale = saleRepository.save(sale);
+
         return mapToResponse(savedSale);
     }
+
+    // ---------------- READ OPERATIONS ----------------
 
     public List<SaleResponseDTO> getAllSales() {
         return saleRepository.findAll().stream()
@@ -98,7 +119,46 @@ public class SaleService {
                         new ResponseStatusException(HttpStatus.NOT_FOUND, "Sale not found"));
     }
 
-    // Mapper
+    // ---------------- RECEIPT ----------------
+
+    public ReceiptResponseDTO generateReceipt(Long saleId) {
+
+        Sale sale = saleRepository.findById(saleId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Sale not found"));
+
+        return ReceiptResponseDTO.builder()
+                .invoiceNumber(sale.getInvoiceNumber())
+                .dateTime(sale.getTimestamp())
+                .cashier(sale.getCashier().getUsername())
+                .items(
+                        sale.getItems().stream().map(item ->
+                                ReceiptItemDTO.builder()
+                                        .name(item.getProduct().getName())
+                                        .qty(item.getQuantity())
+                                        .unitPrice(item.getProduct().getPrice())
+                                        .total(item.getPriceAtSale())
+                                        .build()
+                        ).toList()
+                )
+                .totalAmount(sale.getTotalAmount())
+                .shop(
+                        ShopDTO.builder()
+                                .name(shopName)
+                                .address(shopAddress)
+                                .phone(shopPhone)
+                                .build()
+                )
+                .footer("Thank you for shopping!")
+                .build();
+    }
+
+    // ---------------- HELPERS ----------------
+
+    private String generateInvoiceNumber() {
+        return "INV-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+    }
+
     private SaleResponseDTO mapToResponse(Sale sale) {
 
         return SaleResponseDTO.builder()

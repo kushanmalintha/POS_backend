@@ -19,6 +19,9 @@ public class Sale {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true, nullable = false)
+    private String invoiceNumber;
+
     private BigDecimal totalAmount;
 
     private LocalDateTime timestamp;
