@@ -37,6 +37,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/products/**").hasAuthority("ROLE_ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/products/**").hasAuthority("ROLE_ADMIN")
 
+                .requestMatchers(HttpMethod.POST, "/sales/**").hasAnyAuthority("ROLE_CASHIER", "ROLE_ADMIN")
+                .requestMatchers(HttpMethod.GET, "/sales/my-sales").hasAuthority("ROLE_CASHIER")
+                .requestMatchers(HttpMethod.GET, "/sales/**").hasAuthority("ROLE_ADMIN")
+
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
