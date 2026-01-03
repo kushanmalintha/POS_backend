@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/pos_db
+    username: postgres
+    password: kushan
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+server:
+  port: 8080
+
+jwt:
+  secret: LebzwoYbQlZ/UP2P/244hyKj1p4kCVyorQzGw5Pv2Y+dli8Yb6ULQ6DPBZA9E53F201/7kc194KTgXzYP/Wibg==
+  expiration: 36000000
+
+cors:
+  allowed-origins: https://your-frontend-domain.com
+
+shop:
+  name: My Supermarket
+  address: Main Street
+  phone: "0771234567"
