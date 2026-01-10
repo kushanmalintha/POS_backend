@@ -5,7 +5,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/auth")
-@CrossOrigin(origins = "*")
 public class AuthController {
 
     private final AuthService authService;
@@ -17,8 +16,11 @@ public class AuthController {
     @PostMapping("/login")
     public Map<String, String> login(@RequestBody Map<String, String> request) {
         String username = request.get("username");
+        //System.out.println(username);
         String password = request.get("password");
+        //System.out.println(password);
         String token = authService.login(username, password);
+        //System.err.println(token);
         return Map.of("token", token);
     }
 }
