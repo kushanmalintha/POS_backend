@@ -39,20 +39,20 @@ public class SecurityConfig {
 
                 .requestMatchers("/auth/**").permitAll()
 
-                .requestMatchers(HttpMethod.POST, "/categories/**").hasAuthority("ROLE_ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/categories/**").hasAuthority("ROLE_ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/categories/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers(HttpMethod.POST, "/categories/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/categories/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/categories/**").hasAuthority("ADMIN")
 
-                .requestMatchers(HttpMethod.POST, "/products/**").hasAuthority("ROLE_ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/products/**").hasAuthority("ROLE_ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/products/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers(HttpMethod.POST, "/products/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/products/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/products/**").hasAuthority("ADMIN")
 
                 .requestMatchers(HttpMethod.POST, "/sales/**")
-                    .hasAnyAuthority("ROLE_CASHIER", "ROLE_ADMIN")
+                    .hasAnyAuthority("CASHIER", "ADMIN")
                 .requestMatchers(HttpMethod.GET, "/sales/my-sales")
-                    .hasAuthority("ROLE_CASHIER")
+                    .hasAuthority("CASHIER")
                 .requestMatchers(HttpMethod.GET, "/sales/**")
-                    .hasAuthority("ROLE_ADMIN")
+                    .hasAuthority("ADMIN")
 
                 .anyRequest().authenticated()
             )

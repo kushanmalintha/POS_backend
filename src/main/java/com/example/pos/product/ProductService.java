@@ -18,8 +18,22 @@ public class ProductService {
 
     // CREATE Product
     public Product create(ProductRequest request) {
+
         if (request.getCategoryId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Category ID is required");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Category ID is required"
+            );
+        }
+
+        String normalizedName = request.getName().trim();
+
+        // ✅ Prevent duplicate product names (case-insensitive)
+        if (productRepository.existsByNameIgnoreCase(normalizedName)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Product with this name already exists"
+            );
         }
 
         Category category = categoryRepository.findById(request.getCategoryId())
@@ -29,7 +43,7 @@ public class ProductService {
                 ));
 
         Product product = Product.builder()
-                .name(request.getName())
+                .name(normalizedName)
                 .price(request.getPrice())
                 .stock(request.getStock())
                 .category(category)
@@ -45,10 +59,27 @@ public class ProductService {
 
     // UPDATE Product
     public Product update(Long id, ProductRequest request) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
 
-        product.setName(request.getName());
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Product not found"
+                ));
+
+        String normalizedName = request.getName().trim();
+
+        // ✅ Prevent renaming to an existing product name
+        if (
+            productRepository.existsByNameIgnoreCase(normalizedName) &&
+            !product.getName().equalsIgnoreCase(normalizedName)
+        ) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Product with this name already exists"
+            );
+        }
+
+        product.setName(normalizedName);
         product.setPrice(request.getPrice());
         product.setStock(request.getStock());
 
@@ -66,9 +97,14 @@ public class ProductService {
 
     // DELETE Product
     public void delete(Long id) {
+
         if (!productRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found");
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Product not found"
+            );
         }
+
         productRepository.deleteById(id);
     }
 }
