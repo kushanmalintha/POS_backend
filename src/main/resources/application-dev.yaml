@@ -23,6 +23,6 @@ cors:
   allowed-origins: http://localhost:5173
 
 shop:
-  name: My Supermarket
+  name: SuperMart
   address: Main Street
   phone: "0771234567"

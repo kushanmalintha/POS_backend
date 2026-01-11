@@ -51,8 +51,10 @@ public class SecurityConfig {
                     .hasAnyAuthority("CASHIER", "ADMIN")
                 .requestMatchers(HttpMethod.GET, "/sales/my-sales")
                     .hasAuthority("CASHIER")
-                .requestMatchers(HttpMethod.GET, "/sales/**")
+                .requestMatchers(HttpMethod.GET, "/sales/get-all")
                     .hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/sales/receipt")
+                    .hasAnyAuthority("CASHIER")
 
                 .anyRequest().authenticated()
             )

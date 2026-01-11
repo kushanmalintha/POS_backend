@@ -21,7 +21,7 @@ public class SaleController {
         return saleService.createSale(request, authentication.getName());
     }
 
-    @GetMapping
+    @GetMapping("/get-all")
     public List<SaleResponseDTO> getAllSales() {
         return saleService.getAllSales();
     }
