@@ -11,5 +11,5 @@ import java.math.BigDecimal;
 public class SalesSummaryDTO {
     private Long totalSales;
     private BigDecimal totalRevenue;
-    private Long totalItemsSold;
+    private BigDecimal totalItemsSold;
 }

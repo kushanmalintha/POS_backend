@@ -32,15 +32,15 @@ public class ReportService {
                 .map(Sale::getTotalAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        long totalItems = sales.stream()
+        BigDecimal totalQuantitySold = sales.stream()
                 .flatMap(s -> s.getItems().stream())
-                .mapToLong(i -> i.getQuantity())
-                .sum();
+                .map(i -> i.getQuantity())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return SalesSummaryDTO.builder()
                 .totalSales((long) sales.size())
                 .totalRevenue(totalRevenue)
-                .totalItemsSold(totalItems)
+                .totalItemsSold(totalQuantitySold)
                 .build();
     }
 
@@ -67,7 +67,7 @@ public class ReportService {
                 .toList();
     }
 
-    // 3. Top selling products
+    // 3. Top selling products (by quantity)
     public List<TopProductDTO> getTopProducts(int limit) {
 
         Map<Long, TopProductDTO> map = new HashMap<>();
@@ -79,30 +79,34 @@ public class ReportService {
                             return TopProductDTO.builder()
                                     .productId(k)
                                     .name(item.getProduct().getName())
-                                    .quantity((long) item.getQuantity())
+                                    .quantity(item.getQuantity())
                                     .build();
                         }
-                        v.setQuantity(v.getQuantity() + item.getQuantity());
+                        v.setQuantity(
+                                v.getQuantity().add(item.getQuantity())
+                        );
                         return v;
                     });
                 })
         );
 
         return map.values().stream()
-                .sorted((a, b) -> Long.compare(b.getQuantity(), a.getQuantity()))
+                .sorted((a, b) ->
+                        b.getQuantity().compareTo(a.getQuantity()))
                 .limit(limit)
                 .toList();
     }
 
     // 4. Low stock alerts
-    public List<LowStockDTO> getLowStock(int threshold) {
+    public List<LowStockDTO> getLowStock(BigDecimal threshold) {
 
         return productRepository.findAll().stream()
-                .filter(p -> p.getStock() <= threshold)
+                .filter(p -> p.getStock().compareTo(threshold) <= 0)
                 .map(p -> LowStockDTO.builder()
                         .id(p.getId())
                         .name(p.getName())
                         .stock(p.getStock())
+                        .unitType(p.getUnitType())
                         .build())
                 .collect(Collectors.toList());
     }

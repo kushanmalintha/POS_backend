@@ -1,5 +1,7 @@
 package com.example.pos.report.dto;
 
+import java.math.BigDecimal;
+
 import lombok.*;
 
 @Getter @Setter
@@ -9,5 +11,5 @@ import lombok.*;
 public class TopProductDTO {
     private Long productId;
     private String name;
-    private Long quantity;
+    private BigDecimal quantity;
 }

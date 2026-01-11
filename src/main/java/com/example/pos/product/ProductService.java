@@ -2,6 +2,7 @@ package com.example.pos.product;
 
 import com.example.pos.category.Category;
 import com.example.pos.category.CategoryRepository;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -47,6 +48,7 @@ public class ProductService {
                 .price(request.getPrice())
                 .stock(request.getStock())
                 .category(category)
+                .unitType(request.getUnitType())
                 .build();
 
         return productRepository.save(product);
@@ -81,7 +83,9 @@ public class ProductService {
 
         product.setName(normalizedName);
         product.setPrice(request.getPrice());
+        product.setUnitType(request.getUnitType());
         product.setStock(request.getStock());
+
 
         if (request.getCategoryId() != null) {
             Category category = categoryRepository.findById(request.getCategoryId())
@@ -90,6 +94,13 @@ public class ProductService {
                             "Category not found with ID: " + request.getCategoryId()
                     ));
             product.setCategory(category);
+        }
+
+        if (request.getUnitType() == UnitType.KG && request.getStock().scale() > 2) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Stock for KG unit type cannot have more than 2 decimal places"
+            );
         }
 
         return productRepository.save(product);

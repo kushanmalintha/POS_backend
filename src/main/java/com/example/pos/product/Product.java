@@ -23,9 +23,13 @@ public class Product {
     @Column(nullable = false)
     private BigDecimal price;
 
-    private int stock;
+    private BigDecimal stock;
 
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UnitType unitType;
 }

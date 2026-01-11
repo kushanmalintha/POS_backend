@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -40,7 +41,7 @@ public class ReportController {
     // 4. Low stock
     @GetMapping("/low-stock")
     public List<LowStockDTO> lowStock(
-            @RequestParam(defaultValue = "10") int threshold) {
+            @RequestParam(defaultValue = "10") BigDecimal threshold) {
         return reportService.getLowStock(threshold);
     }
 }

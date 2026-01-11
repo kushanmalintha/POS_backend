@@ -27,7 +27,7 @@ public class SaleService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
 
-    // Shop info from application.yml
+    // Shop info
     @Value("${shop.name}")
     private String shopName;
 
@@ -43,12 +43,23 @@ public class SaleService {
 
         User cashier = userRepository.findByUsername(cashierUsername)
                 .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cashier not found"));
+                        new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "Cashier not found"
+                        ));
 
         BigDecimal total = BigDecimal.ZERO;
         List<SaleItem> saleItems = new ArrayList<>();
 
         for (CreateSaleItemRequest itemReq : request.getItems()) {
+
+            if (itemReq.getQuantity() == null ||
+                itemReq.getQuantity().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid quantity"
+                );
+            }
 
             Product product = productRepository.findById(itemReq.getProductId())
                     .orElseThrow(() ->
@@ -57,7 +68,8 @@ public class SaleService {
                                     "Product not found with ID: " + itemReq.getProductId()
                             ));
 
-            if (product.getStock() < itemReq.getQuantity()) {
+            // Stock check (works for UNIT & KG)
+            if (product.getStock().compareTo(itemReq.getQuantity()) < 0) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
                         "Insufficient stock for " + product.getName()
@@ -65,11 +77,14 @@ public class SaleService {
             }
 
             // Deduct stock
-            product.setStock(product.getStock() - itemReq.getQuantity());
+            product.setStock(
+                    product.getStock().subtract(itemReq.getQuantity())
+            );
             productRepository.save(product);
 
+            // price × quantity (UNIT or KG)
             BigDecimal lineTotal =
-                    product.getPrice().multiply(BigDecimal.valueOf(itemReq.getQuantity()));
+                    product.getPrice().multiply(itemReq.getQuantity());
 
             total = total.add(lineTotal);
 
@@ -97,7 +112,7 @@ public class SaleService {
         return mapToResponse(savedSale);
     }
 
-    // ---------------- READ OPERATIONS ----------------
+    // ---------------- READ ----------------
 
     public List<SaleResponseDTO> getAllSales() {
         return saleRepository.findAll().stream()
@@ -116,7 +131,10 @@ public class SaleService {
         return saleRepository.findById(id)
                 .map(this::mapToResponse)
                 .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Sale not found"));
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Sale not found"
+                        ));
     }
 
     // ---------------- RECEIPT ----------------
@@ -125,7 +143,10 @@ public class SaleService {
 
         Sale sale = saleRepository.findById(saleId)
                 .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Sale not found"));
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Sale not found"
+                        ));
 
         return ReceiptResponseDTO.builder()
                 .invoiceNumber(sale.getInvoiceNumber())
@@ -156,7 +177,10 @@ public class SaleService {
     // ---------------- HELPERS ----------------
 
     private String generateInvoiceNumber() {
-        return "INV-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        return "INV-" + UUID.randomUUID()
+                .toString()
+                .substring(0, 8)
+                .toUpperCase();
     }
 
     private SaleResponseDTO mapToResponse(Sale sale) {

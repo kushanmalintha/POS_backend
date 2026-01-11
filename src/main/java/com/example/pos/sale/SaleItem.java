@@ -20,7 +20,7 @@ public class SaleItem {
     @ManyToOne
     private Product product;
 
-    private int quantity;
+    private BigDecimal quantity;
 
     private BigDecimal priceAtSale;
 

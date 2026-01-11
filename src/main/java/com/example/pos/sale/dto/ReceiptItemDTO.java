@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 public class ReceiptItemDTO {
 
     private String name;
-    private int qty;
+    private BigDecimal qty;
     private BigDecimal unitPrice;
     private BigDecimal total;
 }
