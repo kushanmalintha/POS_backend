@@ -16,4 +16,5 @@ public class SaleResponseDTO {
     private BigDecimal totalAmount;
     private String cashierUsername;
     private List<SaleItemResponseDTO> items;
+    private String invoiceNumber;
 }

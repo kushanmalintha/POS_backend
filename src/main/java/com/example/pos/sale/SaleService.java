@@ -190,6 +190,7 @@ public class SaleService {
                 .timestamp(sale.getTimestamp())
                 .totalAmount(sale.getTotalAmount())
                 .cashierUsername(sale.getCashier().getUsername())
+                .invoiceNumber(sale.getInvoiceNumber())
                 .items(
                         sale.getItems().stream()
                                 .map(item ->
