@@ -1,5 +1,5 @@
 target/
-.git/
-.idea/
-.vscode/
+.mvn/
 *.log
+.git
+.gitignore
